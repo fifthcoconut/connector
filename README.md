@@ -51,6 +51,27 @@ the first time, and when asked for.
 
 `/fifthcoconut:report` sends one right away (`/fifthcoconut:report full` for a full one).
 
+## Test environment (set up once)
+
+A test environment is a private copy of the brand's website or app on the brand's **own** hosting, next to
+production, with its own data, where anything can be tried without touching real customers.
+
+```
+/fifthcoconut:setup-test
+```
+
+Run it once in the brand's project (or say yes when Claude mentions that the owner asked for one: the plugin checks
+when a session starts). Claude looks at how the project is built and hosted, shows a plan and waits for a yes, then
+adds a test target next to production: its own address, its own database with sample data, outside services in test
+mode, a password, a "TEST" banner and no search indexing. Production and how it deploys stay as they are. Steps that
+need an account or a secret are listed for the user; secrets are never written to files. The setup is described in
+`.fifthcoconut/test.json` and registered with The Fifth Coconut.
+
+After that, a new version goes to test with `npm run deploy:test` from Claude Code, or `/fifthcoconut:test`. After
+each test deploy the plugin checks the test site's main pages (`check_paths`) and reports the commit, the branch,
+whether there were uncommitted changes and each page's answer. Test deploys never send a knowledge update.
+`/fifthcoconut:test check` only checks and reports.
+
 ## What is stored in the project
 
 | File | What | Commit it? |
@@ -61,11 +82,15 @@ the first time, and when asked for.
 | `.fifthcoconut/sent-facts.json` | everything this project has sent (used to write the next update) | optional |
 | `.fifthcoconut/state.json` | the commit the last report described | optional |
 | `.fifthcoconut/files.json` | fingerprints (hashes) of the project's files at the last report; no contents | optional |
+| `.fifthcoconut/test.json` | the test environment: address, hosting, deploy command, pages to check (no secrets) | yes |
 | `.fifthcoconut/key` | the brand's report key | **never** (added to `.gitignore`) |
+| `.fifthcoconut/test-auth` | optional `user:password` to check a password-protected test site | **never** (added to `.gitignore`) |
 
 ## What is sent
 
 Only `.fifthcoconut/report.json`, to `<dashboard>/api/brands/<brand>/reports`, with the brand's key (and, after a
-deploy, a check of `<dashboard>/api/brands/<brand>/sync` that sends nothing about the project). No files, no
-code, no deploys. `send.mjs` refuses reports that contain anything that looks like a secret, and the dashboard checks
+deploy, a check of `<dashboard>/api/brands/<brand>/sync` that sends nothing about the project). With a test
+environment: the description in `test.json` (to `…/test-environment`, also asked at session start) and, after each
+test deploy, the commit, branch and each checked page's status code and time (to `…/test-deploys`). No files, no
+code and no page contents. The Fifth Coconut never deploys anything; the only deploys are the test deploys the user asks for. `send.mjs` refuses reports that contain anything that looks like a secret, and the dashboard checks
 again. The report format is described in [`skills/report/report.schema.json`](skills/report/report.schema.json).

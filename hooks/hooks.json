@@ -1,11 +1,26 @@
 {
-  "description": "After a deploy in a connected project, check whether The Fifth Coconut requested an update; only then ask Claude to send it.",
+  "description": "After a deploy in a connected project: check and report a test deploy, or send an update if one was requested. At session start: say if the owner asked for a test environment.",
   "hooks": {
     "PostToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-deploy.mjs\"", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-deploy.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.mjs\"",
+            "timeout": 8
+          }
         ]
       }
     ]

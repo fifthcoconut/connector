@@ -7,7 +7,7 @@
 // the next update only covers what changed.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { findProject, fingerprints, readConfig, readJson, readKey, tfcDir } from "../../lib/project.mjs";
+import { SECRET_TEXT as SECRET, findProject, fingerprints, readConfig, readJson, readKey, tfcDir } from "../../lib/project.mjs";
 
 const fail = (msg) => { console.error(`Not sent: ${msg}`); process.exit(1); };
 
@@ -35,7 +35,6 @@ if (report.removed !== undefined && !Array.isArray(report.removed)) problems.pus
 if (scope === "full" && report.removed?.length) problems.push('removed is only for scope "changes" (a full report simply leaves those facts out)');
 for (const [i, r] of (Array.isArray(report.removed) ? report.removed : []).entries())
   if (!r?.key) problems.push(`removed[${i}] needs a key: { "key": ..., "reason": ... }`);
-const SECRET = /(sk_live_|sk_test_|sk-ant-|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJhbGciOi[A-Za-z0-9_\-]{10,}|xox[abp]-|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_\-]{30,}|t?fck_[A-Za-z0-9_\-]{10,})/;
 if (SECRET.test(raw) || raw.includes(key)) problems.push("the report contains something that looks like a secret or key: remove it");
 for (const [i, f] of (Array.isArray(report.facts) ? report.facts : []).entries()) {
   const miss = ["key", "domain", "category", "title", "statement", "confidence"].filter((k) => !f?.[k]);
