@@ -73,8 +73,18 @@ It must match `report.schema.json` next to this file:
   (`unknown` unless the project proves it is live). Every fact needs `evidence`: 1–8 items
   `{"path": "<path relative to the project root>", "quote": "<verbatim text from that file, ≤ 300 chars>"}`.
 - Categories — brand: summary, services, products, pricing, audience, positioning, tone_of_voice, policies, claims,
-  strategy, gaps, contact, website, website_page, language, other. Technical: application, worker, endpoint, pages,
-  data_model, integration, deployment, content_publishing, workflow, limitation, other.
+  strategy, gaps, contact, website, website_page, language, people, content_rules, seo, blog, other. Technical:
+  application, worker, endpoint, pages, data_model, integration, deployment, content_publishing, workflow, limitation,
+  other.
+  - `people`: people who represent the brand in public (authors with a public byline, founders named on the site)
+    and what each one covers. Public names and roles only; never contact details or anything private.
+  - `content_rules`: the brand's rules for anything written about it, typically from a style guide, editorial
+    playbook or the owner's documented decisions: what to say, what never to say, claims to avoid, how to word
+    things. One rule per fact.
+  - `seo`: where and to whom the brand wants to be found: markets, languages, search phrases it targets, keyword
+    data it keeps (say where, never paste the data or any credentials).
+  - `blog`: how the brand's blog works: its topics, the article format and length, calls to action, who writes what.
+  These four are what the Blog Writer tool writes from. Report them when the project documents them.
 - `open_questions`: things only the owner can decide (contradictions you noticed, missing information).
 - Statements are in English even if the site is not; quotes stay verbatim.
 

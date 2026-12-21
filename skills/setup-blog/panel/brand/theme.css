@@ -1,0 +1,21 @@
+/* The look of the Blog page: this project's own colours, fonts and shapes.
+   Point each value at the project's existing CSS variable (or copy its value). Delete a line to use the page's
+   neutral default, which follows the admin panel's text colour and font. Nothing here applies outside the Blog page. */
+tfc-blog-panel {
+  /* --tfcb-font: inherit;              text font */
+  /* --tfcb-heading-font: inherit;      heading font, when headings use another one */
+  /* --tfcb-text: inherit;              text colour */
+  /* --tfcb-muted: …;                   secondary text */
+  /* --tfcb-surface: …;                 cards */
+  /* --tfcb-sunken: …;                  quotes, the short answer, table heads */
+  /* --tfcb-border: …;                  lines and outlines */
+  /* --tfcb-accent: …;                  main buttons and the active tab: always set this one */
+  /* --tfcb-link: inherit;              links */
+  /* --tfcb-on-accent: …;               text on the accent colour */
+  /* --tfcb-highlight: …;               commented text in a draft */
+  /* --tfcb-danger: …;                  errors, Reject */
+  /* --tfcb-radius: 12px;               cards */
+  /* --tfcb-control-radius: 8px;        buttons and fields */
+  /* --tfcb-shadow: none;               cards */
+  /* --tfcb-gap: 16px;                  space between parts */
+}

@@ -1,0 +1,95 @@
+/* The Fifth Coconut Blog page: its own styles. Do not edit: updates replace this file. (tfc-blog 1.0.0)
+   Colours, fonts and shapes come from theme.css (--tfcb-…); the values after the commas are neutral defaults.
+   Every rule starts with tfc-blog-panel, so nothing outside the page changes. */
+tfc-blog-panel {
+  --_text: var(--tfcb-text, inherit);
+  --_muted: var(--tfcb-muted, color-mix(in srgb, currentColor 68%, transparent));
+  --_surface: var(--tfcb-surface, color-mix(in srgb, currentColor 2%, transparent));
+  --_sunken: var(--tfcb-sunken, color-mix(in srgb, currentColor 6%, transparent));
+  --_border: var(--tfcb-border, color-mix(in srgb, currentColor 18%, transparent));
+  --_accent: var(--tfcb-accent, #2b2b2b);
+  --_on-accent: var(--tfcb-on-accent, #ffffff);
+  --_highlight: var(--tfcb-highlight, color-mix(in srgb, #e0a800 32%, transparent));
+  --_danger: var(--tfcb-danger, #b3261e);
+  --_radius: var(--tfcb-radius, 10px);
+  --_control-radius: var(--tfcb-control-radius, 8px);
+  --_gap: var(--tfcb-gap, 16px);
+  display: block; container-type: inline-size; position: relative; box-sizing: border-box; text-align: left;
+  font-family: var(--tfcb-font, inherit); color: var(--_text); line-height: 1.5; overflow-wrap: anywhere;
+}
+tfc-blog-panel *, tfc-blog-panel *::before, tfc-blog-panel *::after { box-sizing: border-box; }
+tfc-blog-panel [hidden] { display: none !important; }
+
+/* layout: always the page's own */
+tfc-blog-panel .tfcb-stack { display: flex; flex-direction: column; gap: var(--_gap); }
+tfc-blog-panel .tfcb-stack > * { margin-top: 0; margin-bottom: 0; }
+tfc-blog-panel .tfcb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+tfc-blog-panel .tfcb-row > * { margin: 0; }
+tfc-blog-panel .tfcb-between { display: flex; flex-wrap: wrap; gap: 8px var(--_gap); align-items: center; justify-content: space-between; }
+tfc-blog-panel .tfcb-grow { flex: 1 1 220px; min-width: 0; width: auto; }
+tfc-blog-panel .tfcb-tight { display: flex; flex-direction: column; gap: 6px; }
+tfc-blog-panel .tfcb-tight > * { margin: 0; }
+tfc-blog-panel .tfcb-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--_gap); align-items: start; }
+@container (min-width: 860px) { tfc-blog-panel .tfcb-review { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } }
+tfc-blog-panel .tfcb-scroll { overflow-x: auto; }
+tfc-blog-panel .tfcb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+tfc-blog-panel .tfcb-pairs { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: .9em; }
+tfc-blog-panel .tfcb-pairs dt { font-weight: 600; margin: 0; }
+tfc-blog-panel .tfcb-pairs dd { margin: 0; }
+tfc-blog-panel details > summary { cursor: pointer; }
+tfc-blog-panel details[open] > summary { margin-bottom: 8px; }
+tfc-blog-panel .tfcb-busy { opacity: .6; pointer-events: none; }
+tfc-blog-panel button:disabled { cursor: default; }
+tfc-blog-panel :focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
+tfc-blog-panel [data-focus]:focus { outline: none; }
+
+/* elements: used only where brand.js names no class of the project */
+tfc-blog-panel .tfcb-title { font-family: var(--tfcb-heading-font, inherit); font-weight: 700; font-size: 1.7em; line-height: 1.2; margin: 0; }
+tfc-blog-panel .tfcb-heading { font-family: var(--tfcb-heading-font, inherit); font-weight: 600; font-size: 1.15em; line-height: 1.3; margin: 0; }
+tfc-blog-panel .tfcb-item-title { font-family: var(--tfcb-heading-font, inherit); font-weight: 600; font-size: 1.05em; line-height: 1.35; margin: 0; }
+tfc-blog-panel .tfcb-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 7px 16px;
+  font-family: var(--tfcb-font, inherit); font-weight: 600; font-size: .93em; line-height: 1.2; color: inherit; background: transparent; border: 1px solid var(--_border); border-radius: var(--_control-radius); cursor: pointer; text-decoration: none; }
+tfc-blog-panel .tfcb-btn:hover { background: var(--_sunken); }
+tfc-blog-panel .tfcb-btn-primary { background: var(--_accent); border-color: var(--_accent); color: var(--_on-accent); }
+tfc-blog-panel .tfcb-btn-primary:hover { background: color-mix(in srgb, var(--_accent) 88%, currentColor); }
+tfc-blog-panel .tfcb-btn-danger { color: var(--_danger); }
+tfc-blog-panel .tfcb-link { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--tfcb-link, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+tfc-blog-panel .tfcb-card { background: var(--_surface); border: 1px solid var(--_border); border-radius: var(--_radius); box-shadow: var(--tfcb-shadow, none); padding: clamp(14px, 2.4cqi, 22px); }
+tfc-blog-panel .tfcb-input { width: 100%; min-height: 38px; padding: 8px 12px; font: inherit; font-size: .95em; color: inherit; background: transparent; border: 1px solid var(--_border); border-radius: var(--_control-radius); }
+tfc-blog-panel textarea.tfcb-input { min-height: 84px; resize: vertical; }
+tfc-blog-panel .tfcb-badge { display: inline-flex; align-items: center; padding: 3px 10px; font-size: .8em; font-weight: 600; line-height: 1.4; border: 1px solid var(--_border); border-radius: 999px; white-space: nowrap; }
+tfc-blog-panel .tfcb-badge-strong { background: var(--_accent); border-color: var(--_accent); color: var(--_on-accent); }
+tfc-blog-panel .tfcb-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--_border); }
+tfc-blog-panel .tfcb-tab { appearance: none; flex: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 12px; font-family: var(--tfcb-font, inherit); font-weight: 600; font-size: .93em; line-height: 1.2; color: var(--_muted); cursor: pointer; }
+tfc-blog-panel .tfcb-tab:focus-visible { outline-offset: -2px; }
+tfc-blog-panel .tfcb-tab-active { color: inherit; border-bottom-color: var(--_accent); }
+tfc-blog-panel .tfcb-table { width: 100%; border-collapse: collapse; font-size: .9em; }
+tfc-blog-panel .tfcb-table th, tfc-blog-panel .tfcb-table td { text-align: left; padding: 7px 10px; border-top: 1px solid var(--_border); }
+tfc-blog-panel .tfcb-note { font-size: .9em; color: var(--_muted); margin: 0; }
+tfc-blog-panel .tfcb-message { padding: 11px 14px; border: 1px solid var(--_border); border-radius: var(--_control-radius); background: var(--_sunken); }
+tfc-blog-panel .tfcb-message-error { border-color: var(--_danger); }
+
+/* the draft */
+tfc-blog-panel .tfcb-article { font-size: 1.05em; line-height: 1.65; }
+tfc-blog-panel .tfcb-draft > :first-child { margin-top: 0; }
+tfc-blog-panel .tfcb-draft :is(h1, h2, h3, h4) { font-family: var(--tfcb-heading-font, inherit); line-height: 1.25; }
+tfc-blog-panel .tfcb-draft a { color: var(--tfcb-link, inherit); text-decoration: underline; text-underline-offset: 3px; }
+tfc-blog-panel .tfcb-draft img { max-width: 100%; }
+tfc-blog-panel .tfcb-draft .table-wrap { overflow-x: auto; margin: 0 0 1em; }
+tfc-blog-panel .tfcb-draft table { width: 100%; border-collapse: collapse; font-size: .92em; }
+tfc-blog-panel .tfcb-draft th, tfc-blog-panel .tfcb-draft td { text-align: left; vertical-align: top; padding: 7px 10px; border-top: 1px solid var(--_border); }
+tfc-blog-panel .tfcb-draft th { background: var(--_sunken); }
+tfc-blog-panel .tfcb-draft blockquote { margin: 0 0 1em; padding: 8px 16px; border-left: 3px solid var(--_accent); background: var(--_sunken); }
+tfc-blog-panel .tfcb-draft .lead { margin: 0 0 1.4em; padding: 14px 18px; font-size: inherit; font-weight: inherit; background: var(--_sunken); border-radius: var(--_control-radius); }
+tfc-blog-panel .tfcb-draft .lead p { margin: 0; }
+tfc-blog-panel .tfcb-draft .lead-label, tfc-blog-panel .tfcb-draft .img-label { font-size: .78em; font-weight: 600; color: var(--_muted); margin-bottom: 4px; }
+tfc-blog-panel .tfcb-draft .img-plan { margin: 0 0 1.4em; }
+tfc-blog-panel .tfcb-draft .img-box { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 130px; padding: 16px; border: 1px dashed var(--_border); border-radius: var(--_control-radius); font-size: .9em; }
+tfc-blog-panel .tfcb-draft figcaption, tfc-blog-panel .tfcb-draft .img-note { font-size: .88em; margin-top: 6px; }
+tfc-blog-panel .tfcb-draft .img-note { color: var(--_muted); }
+tfc-blog-panel mark.tfcb-hl { background: var(--_highlight); color: inherit; padding: 0; cursor: pointer; }
+tfc-blog-panel .tfcb-quote { margin: 0; padding: 6px 12px; font-size: .9em; font-style: italic; border-left: 3px solid var(--_accent); background: var(--_sunken); }
+tfc-blog-panel .tfcb-thread { border-top: 1px solid var(--_border); padding-top: 10px; }
+tfc-blog-panel .tfcb-thread.tfcb-pulse { background: var(--_highlight); }
+tfc-blog-panel .tfcb-reply { padding-left: 12px; border-left: 2px solid var(--_border); }
+tfc-blog-panel .tfcb-pop { position: absolute; z-index: 20; }

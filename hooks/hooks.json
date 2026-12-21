@@ -1,5 +1,5 @@
 {
-  "description": "After a deploy in a connected project: check and report a test deploy, or send an update if one was requested. At session start: say if the owner asked for a test environment.",
+  "description": "After a deploy in a connected project: check and report a test deploy, or send an update if one was requested. At session start: say if the owner asked for a test environment, a Blog Writer setup, or Blog Writer work.",
   "hooks": {
     "PostToolUse": [
       {

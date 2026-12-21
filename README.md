@@ -72,6 +72,45 @@ each test deploy the plugin checks the test site's main pages (`check_paths`) an
 whether there were uncommitted changes and each page's answer. Test deploys never send a knowledge update.
 `/fifthcoconut:test check` only checks and reports.
 
+## Blog Writer (set up once)
+
+Article ideas, drafts and publishing for the brand's blog. The owner decides in the dashboard (**Tools → Blog
+Writer**), or the brand in its own admin panel, what gets written and published; the brand's Claude does the work in the brand's project.
+
+```
+/fifthcoconut:setup-blog
+```
+
+Run it once. Claude finds out how articles are published in the project (where they live, how one is added and
+listed), shows a plan and waits for a yes, writes `.fifthcoconut/blog.json` and registers it. Writing rules the project
+documents (authors, voice, what never to say, search phrases, article format) are sent as a normal report, so the owner
+approves them before anything is written from them.
+
+```
+/fifthcoconut:blog
+```
+
+Does whatever is waiting: research for new ideas, the draft of an accepted idea, an edit round with the owner's
+comments, or publishing an approved article. The plugin says when a session starts if something is waiting, and Claude
+asks before it begins. Nothing runs on its own.
+
+Articles state only facts from the brand's **approved** knowledge. Drafts are reviewed in the dashboard and change
+nothing in the project. Publishing adds the article to the project; it is deployed only with the user's yes.
+
+### The Blog page in the brand's own admin panel
+
+The setup also adds a **Blog** menu item to the brand's admin panel, so the brand handles its articles there: accept
+or reject ideas, review and comment on drafts, ask for changes, publish. It uses the admin panel's own buttons,
+cards, colours and fonts, and simple ones in the same colours where the panel has none.
+
+It is a plugin, apart from the project's code: one folder (`panel.js`, `panel.css`, `server.mjs`, and the project's
+`theme.css` and `brand.js`), plus one route and one menu item marked `tfc-blog`. No dependencies. To remove it, delete
+those. Ideas, drafts and comments are kept by The Fifth Coconut, so nothing is lost.
+
+The browser only talks to the brand's own server, which lets signed-in admins through and adds the page's key
+(the secret `TFC_BLOG_KEY`). That key reaches only this brand's ideas, drafts and comments, and the owner can turn it
+off in the dashboard. A project without an admin panel uses the dashboard instead.
+
 ## What is stored in the project
 
 | File | What | Commit it? |
@@ -83,7 +122,10 @@ whether there were uncommitted changes and each page's answer. Test deploys neve
 | `.fifthcoconut/state.json` | the commit the last report described | optional |
 | `.fifthcoconut/files.json` | fingerprints (hashes) of the project's files at the last report; no contents | optional |
 | `.fifthcoconut/test.json` | the test environment: address, hosting, deploy command, pages to check (no secrets) | yes |
+| `.fifthcoconut/blog.json` | how the blog is published: language, folders, steps, topics, length checks (no secrets) | yes |
+| `.fifthcoconut/blog/` | working copies of ideas and drafts | no (added to `.gitignore`) |
 | `.fifthcoconut/key` | the brand's report key | **never** (added to `.gitignore`) |
+| `.fifthcoconut/panel-key` | the key of the Blog page in the admin panel | **never** (added to `.gitignore`) |
 | `.fifthcoconut/test-auth` | optional `user:password` to check a password-protected test site | **never** (added to `.gitignore`) |
 
 ## What is sent
@@ -91,6 +133,10 @@ whether there were uncommitted changes and each page's answer. Test deploys neve
 Only `.fifthcoconut/report.json`, to `<dashboard>/api/brands/<brand>/reports`, with the brand's key (and, after a
 deploy, a check of `<dashboard>/api/brands/<brand>/sync` that sends nothing about the project). With a test
 environment: the description in `test.json` (to `…/test-environment`, also asked at session start) and, after each
-test deploy, the commit, branch and each checked page's status code and time (to `…/test-deploys`). No files, no
-code and no page contents. The Fifth Coconut never deploys anything; the only deploys are the test deploys the user asks for. `send.mjs` refuses reports that contain anything that looks like a secret, and the dashboard checks
+test deploy, the commit, branch and each checked page's status code and time (to `…/test-deploys`). With the
+Blog Writer: the description in `blog.json`, article ideas with their evidence, drafts, and an article's address once
+it is published (to `…/blog`, also asked at session start). From the Blog page in the admin panel: what an admin decides and
+writes there, without the admin's name (to `…/blog-panel`). No project files, no
+code and no page contents. The Fifth Coconut never deploys anything; the only deploys are test deploys and
+published articles, each when the user asks for it or says yes. `send.mjs` refuses reports that contain anything that looks like a secret, and the dashboard checks
 again. The report format is described in [`skills/report/report.schema.json`](skills/report/report.schema.json).

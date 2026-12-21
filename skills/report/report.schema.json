@@ -33,10 +33,11 @@
           "domain": { "enum": ["brand", "technical"] },
           "category": {
             "enum": ["summary", "services", "products", "pricing", "audience", "positioning", "tone_of_voice", "policies",
-                     "claims", "strategy", "gaps", "contact", "website", "website_page", "language", "other",
+                     "claims", "strategy", "gaps", "contact", "website", "website_page", "language", "people", "content_rules",
+                     "seo", "blog", "other",
                      "application", "worker", "endpoint", "pages", "data_model", "integration", "deployment",
                      "content_publishing", "workflow", "limitation"],
-            "description": "Brand categories for domain=brand; application…limitation (and other) for domain=technical"
+            "description": "Brand categories (summary…blog) for domain=brand; application…limitation (and other) for domain=technical"
           },
           "title": { "type": "string", "maxLength": 120 },
           "statement": { "type": "string", "maxLength": 1200, "description": "One precise sentence, in English" },
