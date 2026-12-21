@@ -5,6 +5,7 @@
 //   node panel.mjs key [--new]         get the page's key from The Fifth Coconut into .fifthcoconut/panel-key
 //                                      (git-ignored, never printed); --new replaces the key that is in use
 //   node panel.mjs env <file>          put the key into a git-ignored local settings file (.dev.vars, .env.local …)
+//   node panel.mjs labels [<folder>]   the words the page has that brand.js doesn't translate yet (after an update)
 //   node panel.mjs check [<api-url>]   is the page complete, is its key accepted, does no file hold the key? With the
 //                                      page's local api address: is a visitor who is not signed in refused?
 import { execFileSync } from "node:child_process";
@@ -115,4 +116,17 @@ if (cmd === "install") {
   }
   if (good.length) console.log(`OK: ${good.join("; ")}.`);
   if (problems.length) fail(`To fix:\n- ${problems.join("\n- ")}`);
-} else fail("Usage: panel.mjs install <folder> | key [--new] | env <file> | check [<api-url>]");
+} else if (cmd === "labels") {
+  const folder = args[0] ?? readBlog(root)?.panel?.folder;
+  if (!folder) fail("Usage: panel.mjs labels <folder> (the page's folder; blog.json has no panel yet)");
+  const { full, rel } = inside(folder);
+  if (!existsSync(join(full, "brand.js"))) fail(`${rel}/brand.js is missing.`);
+  const pairs = (text) => new Map([...text.matchAll(/(\w+):\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => [m[1], m[2]]));
+  const all = pairs(/DEFAULT_LABELS = \{([\s\S]*?)\n\};/.exec(readFileSync(join(HERE, "core", "panel.js"), "utf8"))?.[1] ?? "");
+  const brandJs = readFileSync(join(full, "brand.js"), "utf8");
+  const own = /\blabels:\s*\{([\s\S]*?)\n\s*\}/.exec(brandJs);
+  if (!own || /\blocale:\s*["']en\b/.test(brandJs)) { console.log(`${rel}/brand.js sets no labels: the page is in English. Nothing to translate.`); process.exit(0); }
+  const have = pairs(own[1]);
+  const missing = [...all].filter(([k]) => !have.has(k));
+  console.log(missing.length ? `Not translated in ${rel}/brand.js yet (they show in English). Add each to labels, in the admin panel's wording:\n${missing.map(([k, v]) => `  ${k}: "${v}"`).join("\n")}` : `${rel}/brand.js translates every label.`);
+} else fail("Usage: panel.mjs install <folder> | key [--new] | env <file> | labels [<folder>] | check [<api-url>]");

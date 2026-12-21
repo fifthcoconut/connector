@@ -3,7 +3,10 @@
 // something here: a test environment setup, a Blog Writer setup, or Blog Writer work (ideas, drafts, edit rounds,
 // publishing). Only then does Claude get a short note; otherwise this prints nothing. Silent (and harmless) in every
 // other project, offline, or when the dashboard does not answer quickly.
-import { callApi, findProject, readBlog, readConfig, readKey, readTest } from "../lib/project.mjs";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CONNECTOR_VERSION, TASK_FILES, callApi, findProject, older, readBlog, readConfig, readKey, readTest, tfcDir, versionIn } from "../lib/project.mjs";
 
 let input = "";
 for await (const chunk of process.stdin) input += chunk;
@@ -40,7 +43,27 @@ if (blog?.setup_requested) {
       : readBlog(root).panel ? "This project already has .fifthcoconut/blog.json; the setup checks it and registers it again. "
         : "The blog is already set up here; what is missing is the Blog page in this project's own admin panel, which the setup adds. ")
     + "At a natural moment (not in the middle of other work), tell the user in one or two sentences and ask whether to run "
-    + "/fifthcoconut:setup-blog now. Do not start it without the user's yes.");
+    + "/fifthcoconut:setup-blog-writer now. Do not start it without the user's yes.");
+}
+
+// The plugin's copies in this project (the Blog page, the cloud task's files): is this plugin newer?
+const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
+const newer = [];
+const folder = readBlog(root)?.panel?.folder;
+if (folder && existsSync(join(root, folder, "panel.js"))) {
+  const have = versionIn(join(root, folder, "server.mjs"), "PANEL_VERSION");
+  const now = versionIn(join(PLUGIN, "skills/setup-blog-writer/panel/core/server.mjs"), "PANEL_VERSION");
+  if (now && older(have, now)) newer.push(`the Blog page in ${folder} (${have ?? "an older version"} → ${now})`);
+}
+const task = join(tfcDir(root), "task");
+const read = (f) => { try { return readFileSync(f, "utf8"); } catch { return null; } };
+if (existsSync(task) && older(versionIn(join(task, "lib/project.mjs"), "CONNECTOR_VERSION"), CONNECTOR_VERSION)
+  && TASK_FILES.some(([from, to]) => read(join(PLUGIN, from)) !== read(join(task, to)))) newer.push("the cloud task's files in .fifthcoconut/task");
+const asked = Boolean(blog?.update?.requested_at);
+if (newer.length || asked) {
+  notes.push(`${asked ? `The owner of The Fifth Coconut asked to update the Blog Writer's files in this project (brand '${config.brand}'). ` : ""}`
+    + (newer.length ? `A newer version is available: ${newer.join(", ")}. At a natural moment (not in the middle of other work), tell the user in one or two sentences and ask whether to run /fifthcoconut:update-blog-writer now. Do not start it without the user's yes; the user also decides when to deploy it.`
+      : "This plugin has nothing newer than what the project has, so the plugin itself needs an update first: at a natural moment, tell the user to update the fifthcoconut plugin (/plugin), then run /fifthcoconut:update-blog-writer."));
 }
 
 const jobs = blog?.jobs;

@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const TASK = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "setup-blog", "task.mjs");
+const TASK = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "setup-blog-writer", "task.mjs");
 const FIRE = "https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGH/fire";
 const TOKEN = "start-token-0123456789-abcdefghij";
 let root, server, status;

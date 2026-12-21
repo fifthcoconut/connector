@@ -1,4 +1,4 @@
-// The Fifth Coconut Blog page. Do not edit: updates replace this file. (tfc-blog 1.0.0)
+// The Fifth Coconut Blog page. Do not edit: updates replace this file. (tfc-blog 1.1.0)
 //
 //   <tfc-blog-panel api="/admin/blog/api"></tfc-blog-panel>
 //
@@ -15,7 +15,7 @@ export const DEFAULT_LABELS = {
   waitingStart: "Waiting to be started: {what}.",
   waiting: "Waiting for Claude: {what}. It is done in this project's next Claude Code session, or with /fifthcoconut:blog.",
   waitingWrite: "drafts to write ({n})", waitingRevise: "drafts to change ({n})", waitingPublish: "articles to publish ({n})",
-  openSteps: "Still to do", notSetUp: "The blog is not set up yet. Run /fifthcoconut:setup-blog in this project's Claude Code.",
+  openSteps: "Still to do", notSetUp: "The blog is not set up yet. Run /fifthcoconut:setup-blog-writer in this project's Claude Code.",
   tabNew: "New ideas", tabDrafts: "Drafts", tabReady: "Ready to publish", tabPublished: "Published", tabRejected: "Rejected",
   emptyNew: "No new ideas.", emptyDrafts: "No drafts. Accept an idea to get its draft written.", emptyReady: "Nothing is ready to publish.",
   emptyPublished: "Nothing published yet.", emptyRejected: "Nothing rejected.",
@@ -32,6 +32,7 @@ export const DEFAULT_LABELS = {
   makeChanges: "Make the changes ({n})", confirmChanges: "Send {n} comments to Claude? Only what they ask for is changed.",
   approve: "Ready to publish", unapprove: "Back to drafts", publish: "Publish", confirmPublish: "Publish this article? Claude adds it to the website and asks before it goes live.",
   askDeploy: "Ask to put it live", isLive: "It is live", confirmLive: "Is the article on the website now?",
+  updateAvailable: "A newer version of this page is available ({version}). To update it, run /fifthcoconut:update-blog-writer in this project's Claude Code.",
   liveSoon: "Not on the website yet. It is looked for every few minutes and shown as live by itself.", liveUnsure: "The article was not recognised on the website. If it is live already, press “It is live”.", lookPrepared: "Look at the prepared article", cancelPublish: "Cancel publishing", openArticle: "Open article",
   rewrite: "Rewrite", confirmRewrite: "Write the whole draft again from the start? Open comments are closed.",
   confirmReject: "Reject this idea? Its draft and comments are deleted.",
@@ -44,7 +45,7 @@ export const DEFAULT_LABELS = {
   checkBody: "Article body", checkImages: "Images with a caption and a plan", yes: "yes", no: "no", checkOk: "fine", checkBad: "to fix",
   image: "Image", imagePlan: "Plan:", rounds: "Changes so far", roundDone: "Done", roundFailed: "Failed", roundRunning: "Running", roundComments: "{n} comments",
   errorSignedOut: "You are signed out. Sign in to the admin panel again.", errorUnreachable: "The Fifth Coconut can't be reached right now. Try again in a moment.",
-  errorKey: "This page's key is missing or no longer works. Run /fifthcoconut:setup-blog in this project's Claude Code.", errorOther: "That did not work: {error}",
+  errorKey: "This page's key is missing or no longer works. Run /fifthcoconut:setup-blog-writer in this project's Claude Code.", errorOther: "That did not work: {error}",
 };
 
 const DEFAULT_CLASSES = {
@@ -355,6 +356,7 @@ class BlogPanel extends Base {
     return [
       head(outLink(L("openBlog"), s.blog_url, "button"), s.ideas_requested_at
         ? button(L("cancelRequest"), () => this.act("/research", { on: false })) : button(L("findIdeas"), () => this.act("/research", { on: true }), "buttonPrimary")),
+      s.update_available ? h("div", { class: C("message") }, L("updateAvailable", { version: s.update_available })) : null,
       s.ideas_requested_at ? h("div", { class: C(s.ideas_run?.error ? "messageError" : "message") }, s.ideas_run ? (s.ideas_run.error ? null : L("ideasStarted")) : L("ideasRequested"),
         this.runLine(s.ideas_run, s.can_start_ideas, () => this.act("/research", { start: true }))) : null,
       now ? h("div", { class: C("message") }, L("working", { what: now })) : null,

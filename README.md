@@ -78,7 +78,7 @@ Article ideas, drafts and publishing for the brand's blog. The owner decides in 
 Writer**), or the brand in its own admin panel, what gets written and published; the brand's Claude does the work in the brand's project.
 
 ```
-/fifthcoconut:setup-blog
+/fifthcoconut:setup-blog-writer
 ```
 
 Run it once. Claude finds out how articles are published in the project (where they live, how one is added and
@@ -122,6 +122,14 @@ those. Ideas, drafts and comments are kept by The Fifth Coconut, so nothing is l
 The browser only talks to the brand's own server, which lets signed-in admins through and adds the page's key
 (the secret `TFC_BLOG_KEY`). That key reaches only this brand's ideas, drafts and comments, and the owner can turn it
 off in the dashboard. A project without an admin panel uses the dashboard instead.
+
+### Updates
+
+The Blog page and the cloud task's files are copies in the brand's project, so a new version of this plugin doesn't
+change them. Each copy tells The Fifth Coconut its version when it is used; when a newer one exists, the dashboard says
+so, the Blog page shows a note, and Claude offers the update at the start of a session. **`/fifthcoconut:update-blog-writer`**
+updates them: it replaces only the plugin's own files, keeps the brand's colours, words, key and articles, translates new
+words, and asks before committing and deploying. Nothing is set up again, and no knowledge is sent.
 
 ## What is stored in the project
 

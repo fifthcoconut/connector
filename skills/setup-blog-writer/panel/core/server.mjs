@@ -1,4 +1,4 @@
-// The Fifth Coconut Blog page, server part. Do not edit: updates replace this file. (tfc-blog 1.0.0)
+// The Fifth Coconut Blog page, server part. Do not edit: updates replace this file. (tfc-blog 1.1.0)
 //
 // The browser never talks to The Fifth Coconut. It calls this handler on the brand's own server, which
 //   1. lets only signed-in admins through (`authorize`, the project's own admin check),
@@ -7,6 +7,9 @@
 //
 // It uses the web-standard Request and Response (Cloudflare Workers, Next.js, Astro, SvelteKit, Remix, Hono, Bun, Deno).
 // For Express or plain Node, wrap it with node.mjs.
+
+/** This page's version. The Fifth Coconut is told it, so it can say when a newer one exists. */
+export const PANEL_VERSION = "1.1.0";
 
 /** The only calls that are passed on. */
 const ROUTES = [
@@ -63,7 +66,7 @@ export function createBlogPanel({ brand, key, basePath, authorize, dashboard = "
       try {
         answer = await fetch(target + path, {
           method: request.method, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), body: body === undefined ? undefined : body || "{}",
-          headers: { Authorization: `Bearer ${String(key).trim()}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+          headers: { Authorization: `Bearer ${String(key).trim()}`, Accept: "application/json", "X-TFC-Blog-Panel": PANEL_VERSION, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
         });
         data = await answer.json();
       } catch {

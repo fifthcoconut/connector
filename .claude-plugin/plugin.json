@@ -1,6 +1,6 @@
 {
   "name": "fifthcoconut",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Connect a brand's project to The Fifth Coconut: the brand's own Claude sends a report of what it chooses to share (no code, no secrets), an update of what changed after the next deploy whenever one is requested, sets up and reports a test environment on the brand's own hosting, and researches, writes and publishes blog articles the owner decides on.",
   "author": {
     "name": "The Fifth Coconut",

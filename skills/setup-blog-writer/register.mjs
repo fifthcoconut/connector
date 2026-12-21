@@ -15,7 +15,7 @@ const config = readConfig(root);
 const key = readKey(root);
 if (!key) fail(".fifthcoconut/key is missing. Ask the owner for a new connection code and run /fifthcoconut:onboard.");
 const blog = readBlog(root);
-if (!blog) fail(".fifthcoconut/blog.json is missing or has no articles_path. Write it first (see the setup-blog skill).");
+if (!blog) fail(".fifthcoconut/blog.json is missing or has no articles_path. Write it first (see the setup-blog-writer skill).");
 const raw = readFileSync(join(tfcDir(root), "blog.json"), "utf8");
 if (SECRET_TEXT.test(raw) || raw.includes(key)) fail("blog.json contains something that looks like a secret or key: remove it.");
 

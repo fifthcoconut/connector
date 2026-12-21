@@ -22,5 +22,5 @@ be used for this brand's ideas, drafts and comments.
 `link`, `card`, `input`, `textarea`, `badge`, `badgeStrong`, `tabs`, `tab`, `tabActive` (added to the active tab),
 `table`, `note`, `message`, `messageError`, `article`.
 
-**Update:** run `/fifthcoconut:setup-blog` again. **Remove:** delete this folder, the lines marked `tfc-blog` (search
+**Update:** run `/fifthcoconut:setup-blog-writer` again. **Remove:** delete this folder, the lines marked `tfc-blog` (search
 the project for it) and the secret `TFC_BLOG_KEY`. Nothing is lost: the ideas and drafts stay in The Fifth Coconut.

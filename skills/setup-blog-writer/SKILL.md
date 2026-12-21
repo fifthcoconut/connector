@@ -1,6 +1,6 @@
 ---
-name: setup-blog
-description: Set up The Fifth Coconut's Blog Writer for this project once - find out how this brand's blog articles are published here, add a Blog page to the brand's own admin panel in its own style (as a separate plugin folder), make sure the brand's writing rules are in its approved knowledge, and register the setup. Use when the user runs /fifthcoconut:setup-blog, or agrees to set it up after The Fifth Coconut asked for it.
+name: setup-blog-writer
+description: Set up The Fifth Coconut's Blog Writer for this project once - find out how this brand's blog articles are published here, add a Blog page to the brand's own admin panel in its own style (as a separate plugin folder), make sure the brand's writing rules are in its approved knowledge, and register the setup. Use when the user runs /fifthcoconut:setup-blog-writer, or agrees to set it up after The Fifth Coconut asked for it.
 ---
 
 # Set up the Blog Writer (once)
@@ -47,7 +47,7 @@ description, no secrets) is sent, plus a knowledge update if one is needed.
 
 4. **Find the admin panel.** Read [admin-panel.md](admin-panel.md) (next to this file) and do its step 1: where the
    panel is, how it knows an admin, its menu, and the elements, colours and fonts it uses. If `blog.json` already has
-   `panel`, the page exists: only update it (`panel.mjs install <folder>`, then `check`).
+   `panel`, the page exists: leave it as it is. (`/fifthcoconut:update-blog-writer` brings it up to date.)
 
 5. **Show the plan and wait for the user's yes:** the language, the blog's address, where articles go, the
    publishing steps, the topics, the length checks, the knowledge you will report, and the Blog page (its folder, the

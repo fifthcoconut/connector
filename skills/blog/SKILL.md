@@ -34,7 +34,7 @@ node "<this skill's base directory>/blog.mjs" <command>
 ## Steps
 
 1. `.fifthcoconut/blog.json` must exist. If it doesn't, tell the user the Blog Writer is not set up here and offer
-   `/fifthcoconut:setup-blog`. Stop.
+   `/fifthcoconut:setup-blog-writer`. Stop.
 
 2. See what is waiting:
 

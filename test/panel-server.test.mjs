@@ -1,7 +1,7 @@
 // node --test connector/test
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { createBlogPanel } from "../skills/setup-blog/panel/core/server.mjs";
+import { createBlogPanel } from "../skills/setup-blog-writer/panel/core/server.mjs";
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });

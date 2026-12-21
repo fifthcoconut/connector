@@ -35,7 +35,7 @@ const work = join(tfcDir(root), "blog");
 async function call(method, path, body) {
   let r;
   try { r = await callApi(config, key, method, path, body); } catch (e) { fail(`Could not reach The Fifth Coconut (${e.message}).`); }
-  if (r.status === 401 && cloud) fail("The Fifth Coconut refused this task. In the task's cloud environment, the network secret for its address is missing or old (run /fifthcoconut:setup-blog in the project to renew it).");
+  if (r.status === 401 && cloud) fail("The Fifth Coconut refused this task. In the task's cloud environment, the network secret for its address is missing or old (run /fifthcoconut:setup-blog-writer in the project to renew it).");
   if (r.status === 401) fail("The key was refused (the brand was disconnected or deleted). Ask the owner for a new connection code.");
   if (r.status >= 400) fail(`The Fifth Coconut answered ${r.status}: ${r.data.error ?? "error"}${r.data.details ? `\n- ${r.data.details.join("\n- ")}` : ""}`);
   return r.data;

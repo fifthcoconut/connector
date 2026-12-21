@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { callApi, findProject, readConfig, readKey, tfcDir } from "../../lib/project.mjs";
+import { TASK_FILES, callApi, findProject, readConfig, readKey, tfcDir } from "../../lib/project.mjs";
 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const fail = (msg) => { console.error(msg); process.exit(1); };
@@ -22,11 +22,7 @@ const config = readConfig(root);
 const keyFile = join(tfcDir(root), "task-key");
 const startFile = join(tfcDir(root), "task-start");
 
-/** What the task needs: [from in the plugin, to in .fifthcoconut/task]. Same layout, so the scripts work unchanged. */
-const FILES = [
-  ["skills/setup-blog/task/TASK.md", "TASK.md"], ["lib/project.mjs", "lib/project.mjs"],
-  ...["blog.mjs", "research.md", "write.md", "publish.md"].map((f) => [`skills/blog/${f}`, `skills/blog/${f}`]),
-];
+const FILES = TASK_FILES;
 const same = (a, b) => existsSync(b) && readFileSync(a, "utf8") === readFileSync(b, "utf8");
 const git = (...a) => { try { return execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return null; } };
 
