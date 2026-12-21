@@ -12,7 +12,7 @@ note) and, for an edit round, `revision`: the owner's comment threads. The curre
 
 ## First draft (or a rewrite from scratch)
 
-1. `blog.mjs start <id>`. From here on, if anything fails, send `blog.mjs fail <id> "<one sentence: what went
+1. `blog.mjs start <id>`. If it says another session is already on it, leave this job alone. From here on, if anything fails, send `blog.mjs fail <id> "<one sentence: what went
    wrong>"` before going on with the next job.
 
 2. **Read** the approved knowledge (all of it: facts, `content_rules` and `claims`, `tone_of_voice`, `audience`,
@@ -84,7 +84,7 @@ the meta description, `card` = the card text, `general` = anywhere), `quote` (th
 
 **Change only what the comments ask for, and nothing else.**
 
-1. `blog.mjs start <id> <revision id>`. If anything fails, send `blog.mjs fail <id> "<one sentence>" <revision id>`;
+1. `blog.mjs start <id> <revision id>` (if another session is already on it, leave it alone). If anything fails, send `blog.mjs fail <id> "<one sentence>" <revision id>`;
    the previous version stays as it was.
 2. Open `.fifthcoconut/blog/drafts/<slug>.md` (the current version, saved by `blog.mjs idea`).
 3. For each thread, make the smallest edit that does what the comment asks:

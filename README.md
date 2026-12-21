@@ -92,7 +92,19 @@ approves them before anything is written from them.
 
 Does whatever is waiting: research for new ideas, the draft of an accepted idea, an edit round with the owner's
 comments, or publishing an approved article. The plugin says when a session starts if something is waiting, and Claude
-asks before it begins. Nothing runs on its own.
+asks before it begins.
+
+### Start work at once (optional)
+
+With a cloud task in the brand's **own Claude account**, a click on the Blog page or in the dashboard starts the work
+right away, with no computer on. The setup guides the user through creating it on claude.ai (it needs a paid Claude plan
+and the project on GitHub) and connects it. The task reads its instructions from `.fifthcoconut/task/` in the repository.
+It never deploys or merges: an approved article is prepared on its own branch, and a person puts it live. The Fifth Coconut looks at
+the article's public address every few minutes and marks it live when it is there.
+
+Two secrets make it work. The task's start token can only start that one task; The Fifth Coconut keeps it encrypted. The
+key the task answers with is a network secret of its cloud environment, so the task itself never sees it; it reaches only
+Blog Writer work, not reports or decisions.
 
 Articles state only facts from the brand's **approved** knowledge. Drafts are reviewed in the dashboard and change
 nothing in the project. Publishing adds the article to the project; it is deployed only with the user's yes.
@@ -125,6 +137,8 @@ off in the dashboard. A project without an admin panel uses the dashboard instea
 | `.fifthcoconut/blog.json` | how the blog is published: language, folders, steps, topics, length checks (no secrets) | yes |
 | `.fifthcoconut/blog/` | working copies of ideas and drafts | no (added to `.gitignore`) |
 | `.fifthcoconut/key` | the brand's report key | **never** (added to `.gitignore`) |
+| `.fifthcoconut/task/` | what the cloud task follows (a copy from this plugin) | yes, when the task is used |
+| `.fifthcoconut/task-key`, `.fifthcoconut/task-start` | the cloud task's key; its start token until it is connected | **never** (added to `.gitignore`) |
 | `.fifthcoconut/panel-key` | the key of the Blog page in the admin panel | **never** (added to `.gitignore`) |
 | `.fifthcoconut/test-auth` | optional `user:password` to check a password-protected test site | **never** (added to `.gitignore`) |
 

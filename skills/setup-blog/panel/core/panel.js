@@ -10,6 +10,9 @@ export const DEFAULT_LABELS = {
   title: "Blog", findIdeas: "Find new ideas", cancelRequest: "Cancel request", openBlog: "Open blog", refresh: "Refresh", loading: "Loading…", back: "All articles",
   lastResearch: "Last research: {date}", candidates: "{n} candidates looked at", researchSources: "Sources of the last research",
   ideasRequested: "New ideas are requested. Claude looks for them in this project's next Claude Code session.",
+  ideasStarted: "Claude is looking for new ideas.", working: "Claude is working on it: {what}. This page updates by itself.",
+  startedAt: "Claude started {date}.", seeRun: "See the run", notStarted: "Claude could not be started. {error}", startNow: "Start now", startAgain: "Start again",
+  waitingStart: "Waiting to be started: {what}.",
   waiting: "Waiting for Claude: {what}. It is done in this project's next Claude Code session, or with /fifthcoconut:blog.",
   waitingWrite: "drafts to write ({n})", waitingRevise: "drafts to change ({n})", waitingPublish: "articles to publish ({n})",
   openSteps: "Still to do", notSetUp: "The blog is not set up yet. Run /fifthcoconut:setup-blog in this project's Claude Code.",
@@ -20,14 +23,16 @@ export const DEFAULT_LABELS = {
   details: "Why, demand and sources", why: "Why", score: "Score", demand: "Demand", searches: "Searches", secondOpinion: "Second opinion",
   scoreDemand: "demand", scoreWinnability: "can win", scoreValue: "business value", scoreTiming: "timing",
   phrase: "Search phrase", volume: "Searches a month", source: "Source", noData: "no data", morePhrases: "and {n} more phrases",
-  stateQueued: "Waiting for Claude", stateWriting: "Being written", stateReady: "To review", stateRevising: "Being changed", stateFailed: "Draft failed",
+  stateQueued: "Waiting for Claude", stateStarted: "Claude started", stateWriting: "Being written", stateReady: "To review", stateRevising: "Being changed", stateFailed: "Draft failed",
   stateNoDraft: "No draft", stateNew: "New idea", stateRejected: "Rejected", stateApproved: "Ready to publish", statePublishRequested: "Publishing requested",
   statePublishFailed: "Publishing failed", stateLive: "Live", stateNotLive: "Added, not live yet", version: "Version {n}",
-  draftWaiting: "Claude writes the draft in this project's next Claude Code session, or with /fifthcoconut:blog.", draftWriting: "Claude is writing the draft.",
+  draftWaiting: "Claude writes the draft in this project's next Claude Code session, or with /fifthcoconut:blog.", draftWriting: "Claude is writing the draft.", draftStarted: "Claude has started on the draft. It shows here when it is ready.",
+  draftNotStarted: "The draft waits to be started.",
   draftFailed: "The draft could not be written: {error}", publishFailed: "Publishing did not work: {error}", requestAgain: "Request it again",
   makeChanges: "Make the changes ({n})", confirmChanges: "Send {n} comments to Claude? Only what they ask for is changed.",
   approve: "Ready to publish", unapprove: "Back to drafts", publish: "Publish", confirmPublish: "Publish this article? Claude adds it to the website and asks before it goes live.",
-  askDeploy: "Ask to put it live", cancelPublish: "Cancel publishing", openArticle: "Open article",
+  askDeploy: "Ask to put it live", isLive: "It is live", confirmLive: "Is the article on the website now?",
+  liveSoon: "Not on the website yet. It is looked for every few minutes and shown as live by itself.", liveUnsure: "The article was not recognised on the website. If it is live already, press “It is live”.", lookPrepared: "Look at the prepared article", cancelPublish: "Cancel publishing", openArticle: "Open article",
   rewrite: "Rewrite", confirmRewrite: "Write the whole draft again from the start? Open comments are closed.",
   confirmReject: "Reject this idea? Its draft and comments are deleted.",
   comments: "Comments", openCount: "{n} open", commentHint: "Select text in the draft, the meta description or the card text to comment on it, or write a general comment.",
@@ -92,11 +97,16 @@ const pairs = (rows) => h("dl", { class: "tfcb-pairs" }, rows.filter(([, v]) => 
 const TABS = [["new", "New", "new"], ["drafts", "Drafts", "accepted"], ["ready", "Ready", "approved"], ["published", "Published", "published"], ["rejected", "Rejected", "rejected"]];
 const DRAFT_STATE = { queued: "stateQueued", writing: "stateWriting", ready: "stateReady", revising: "stateRevising", failed: "stateFailed" };
 
+/** The brand's cloud task was started for it and has not answered yet. */
+const runs = (x) => Boolean(x.run && !x.run.error);
+/** Added, not on the website yet: The Fifth Coconut looks for it and marks it live. */
+const waitsToGoLive = (i) => i.status === "published" && !i.publish_live;
+
 function stateBadge(i) {
   const [label, strong] = i.status === "new" ? ["stateNew"] : i.status === "rejected" ? ["stateRejected"]
     : i.publish_status === "requested" ? ["statePublishRequested"] : i.publish_status === "failed" ? ["statePublishFailed", true]
       : i.status === "published" ? [i.publish_live ? "stateLive" : "stateNotLive"] : i.status === "approved" ? ["stateApproved", true]
-        : [DRAFT_STATE[i.draft_status] ?? "stateNoDraft", i.draft_status === "ready" || i.draft_status === "failed"];
+        : i.draft_status === "queued" && runs(i) ? ["stateStarted"] : [DRAFT_STATE[i.draft_status] ?? "stateNoDraft", i.draft_status === "ready" || i.draft_status === "failed"];
   return h("span", { class: C(strong ? "badgeStrong" : "badge") }, L(label));
 }
 
@@ -208,6 +218,7 @@ class BlogPanel extends Base {
     this.onVisible = () => { if (document.visibilityState === "visible" && !this.busy && !this.typing()) this.load(true); };
     this.onSelect = (e) => { if (!this.pop?.contains(e.target)) setTimeout(() => this.offerComment(), 0); };
     document.addEventListener("visibilitychange", this.onVisible);
+    this.timer = setInterval(() => { if (this.waits()) this.onVisible(); }, 20_000);
     document.addEventListener("mouseup", this.onSelect);
     document.addEventListener("touchend", this.onSelect);
     this.render();
@@ -216,6 +227,7 @@ class BlogPanel extends Base {
 
   disconnectedCallback() {
     panels.delete(this);
+    clearInterval(this.timer);
     document.removeEventListener("visibilitychange", this.onVisible);
     document.removeEventListener("mouseup", this.onSelect);
     document.removeEventListener("touchend", this.onSelect);
@@ -223,6 +235,9 @@ class BlogPanel extends Base {
 
   /** Something is typed that a redraw would lose. */
   typing() { return [...this.querySelectorAll("textarea, input")].some((f) => f.value.trim()); }
+
+  /** Claude is working on something shown here: look for news. */
+  waits() { return Boolean(this.state && ((this.state.ideas_requested_at && this.state.ideas_run && !this.state.ideas_run.error) || this.state.ideas.some((i) => runs(i) || waitsToGoLive(i)))); }
 
   async call(path, body) {
     let res, data;
@@ -247,6 +262,8 @@ class BlogPanel extends Base {
       const [state, article] = await Promise.all([this.call(""), id ? this.call(`/ideas/${encodeURIComponent(id)}`).catch((e) => { if (quiet) throw e; return { gone: e.message }; }) : null]);
       if (quiet && this.typing()) return;
       if (id !== this.openId) return; // another article was opened meanwhile
+      if (quiet && JSON.stringify([state, article]) === JSON.stringify([this.state, this.article])) return; // no news: leave the page alone
+      if (quiet && !getSelection().isCollapsed) return; // something is being selected to comment on
       if (!quiet) this.message = null;
       this.state = state;
       if (article?.gone) { this.article = null; this.setOpen(null); this.message = { text: article.gone }; } else this.article = article;
@@ -325,9 +342,11 @@ class BlogPanel extends Base {
 
     const n = (f) => s.ideas.filter(f).length;
     const waiting = [
-      ["waitingWrite", n((i) => i.status === "accepted" && (i.draft_status === "queued" || i.draft_status === "writing"))],
-      ["waitingRevise", n((i) => i.draft_status === "revising")], ["waitingPublish", n((i) => i.publish_status === "requested")],
-    ].filter(([, c]) => c).map(([k, c]) => L(k, { n: c }));
+      ["waitingWrite", (i) => i.status === "accepted" && (i.draft_status === "queued" || i.draft_status === "writing")],
+      ["waitingRevise", (i) => i.draft_status === "revising"], ["waitingPublish", (i) => i.publish_status === "requested"],
+    ];
+    const what = (more) => waiting.map(([k, f]) => [k, n((i) => f(i) && more(i))]).filter(([, c]) => c).map(([k, c]) => L(k, { n: c })).join(", ");
+    const now = what(runs), later = what((i) => !runs(i));
     const count = (st) => n((i) => i.status === st);
     const tab = this.tab ?? (!count("new") && count("accepted") ? "drafts" : "new");
     const [, name, status] = TABS.find(([k]) => k === tab);
@@ -336,8 +355,10 @@ class BlogPanel extends Base {
     return [
       head(outLink(L("openBlog"), s.blog_url, "button"), s.ideas_requested_at
         ? button(L("cancelRequest"), () => this.act("/research", { on: false })) : button(L("findIdeas"), () => this.act("/research", { on: true }), "buttonPrimary")),
-      s.ideas_requested_at ? h("div", { class: C("message") }, L("ideasRequested")) : null,
-      waiting.length ? h("div", { class: C("message") }, L("waiting", { what: waiting.join(", ") })) : null,
+      s.ideas_requested_at ? h("div", { class: C(s.ideas_run?.error ? "messageError" : "message") }, s.ideas_run ? (s.ideas_run.error ? null : L("ideasStarted")) : L("ideasRequested"),
+        this.runLine(s.ideas_run, s.can_start_ideas, () => this.act("/research", { start: true }))) : null,
+      now ? h("div", { class: C("message") }, L("working", { what: now })) : null,
+      later ? h("div", { class: C("message") }, L(s.task ? "waitingStart" : "waiting", { what: later })) : null,
       s.open_steps.length ? h("div", { class: C("message") }, h("b", null, L("openSteps")), h("ul", null, s.open_steps.map((x) => h("li", null, x)))) : null,
       h("div", { class: C("tabs"), role: "group", "aria-label": L("title") }, TABS.map(([k, l, st]) => h("button", {
         type: "button", class: C("tab", k === tab && config.classes.tabActive), "aria-pressed": k === tab ? "true" : "false",
@@ -350,6 +371,13 @@ class BlogPanel extends Base {
     ];
   }
 
+  /** When the brand's cloud task was started for something, or why it was not, with a button to start it. */
+  runLine(run, canStart, start) {
+    if (!run && !canStart) return null;
+    return h("div", { class: "tfcb-row" }, run ? h("span", { class: run.error ? null : C("note") }, run.error ? L("notStarted", { error: run.error_text }) : L("startedAt", { date: date(run.started_at, true) })) : null,
+      run && !run.error ? outLink(L("seeRun"), run.url) : null, canStart ? button(L(run ? "startAgain" : "startNow"), start) : null);
+  }
+
   ideaCard(i) {
     const path = `/ideas/${encodeURIComponent(i.id)}/decide`;
     const note = i.can.accept && i.status === "new" ? h("input", { class: C("input", "tfcb-grow"), type: "text", maxlength: 1000, placeholder: L("notePlaceholder"), "aria-label": L("notePlaceholder") }) : null;
@@ -360,9 +388,10 @@ class BlogPanel extends Base {
         h("div", { class: "tfcb-between" }, h("h2", { class: C("itemTitle") }, i.title), i.status === "new" ? h("span", { class: C("badge") }, `${i.score}/100`) : stateBadge(i)),
         i.angle ? h("p", null, i.angle) : null, meta ? h("p", { class: C("note") }, meta) : null,
         i.status === "rejected" && i.decision_note ? h("p", { class: C("note") }, L("yourNote", { note: i.decision_note })) : null,
-        i.published_url ? h("p", null, outLink(i.published_url, i.published_url)) : null),
+        i.published_url && i.publish_live ? h("p", null, outLink(i.published_url, i.published_url)) : null),
       i.draft_status === "failed" ? h("div", { class: C("messageError") }, L("draftFailed", { error: i.draft_error })) : null,
       i.publish_status === "failed" ? h("div", { class: C("messageError") }, L("publishFailed", { error: i.publish_error })) : null,
+      this.runLine(i.run, i.can.start, () => this.act(`/ideas/${encodeURIComponent(i.id)}/start`, {})),
       i.status === "new" ? ideaDetails(i) : null,
       h("div", { class: "tfcb-row" }, i.status === "new"
         ? [note, button(L("accept"), () => decide("accepted"), "buttonPrimary"), button(L("reject"), () => decide("rejected"))]
@@ -383,9 +412,10 @@ class BlogPanel extends Base {
       i.can.revise ? button(L("makeChanges", { n: open.length }), act("revise", {}, L("confirmChanges", { n: open.length })), "buttonPrimary") : null,
       i.can.approve ? button(L("approve"), act("approve", { on: true }), "buttonPrimary") : null,
       i.can.publish ? (i.status === "published" ? button(L("askDeploy"), act("publish", { on: true })) : button(L("publish"), act("publish", { on: true }, L("confirmPublish")), "buttonPrimary")) : null,
+      i.can.live ? button(L("isLive"), act("live", {}, L("confirmLive")), "buttonPrimary") : null,
       i.can.cancel_publish ? button(L("cancelPublish"), act("publish", { on: false })) : null,
       i.can.unapprove ? button(L("unapprove"), act("approve", { on: false })) : null,
-      outLink(L("openArticle"), i.published_url, "button"),
+      i.publish_live ? outLink(L("openArticle"), i.published_url, "button") : null,
       i.can.accept ? button(L("accept"), act("decide", { status: "accepted" }), "buttonPrimary") : null,
     ];
     return [
@@ -393,10 +423,14 @@ class BlogPanel extends Base {
         h("div", { class: "tfcb-between" }, h("h1", { class: C("title", "tfcb-grow"), tabindex: -1, "data-focus": true }, i.title), h("div", { class: "tfcb-row" }, actions)),
         h("div", { class: "tfcb-row" }, stateBadge(i), i.draft_version ? h("span", { class: C("note") }, `${L("version", { n: i.draft_version })} · ${date(i.draft_updated_at, true)}`) : null)),
       i.publish_status === "failed" ? h("div", { class: C("messageError") }, L("publishFailed", { error: i.publish_error })) : null,
+      this.runLine(i.run, i.can.start, act("start", {})),
       i.publish_note ? h("p", { class: C("note") }, i.publish_note) : null,
+      waitsToGoLive(i) ? h("p", { class: C("note") }, L(i.can.live ? "liveUnsure" : "liveSoon")) : null,
+      i.publish_review_url && !i.publish_live ? h("p", null, outLink(L("lookPrepared"), i.publish_review_url)) : null,
       i.status === "new" || i.status === "rejected" ? h("section", { class: C("card") }, i.angle ? h("p", null, i.angle) : null, ideaDetails(i)) : null,
       !d ? (i.status === "accepted" ? h("section", { class: C("card") }, h("div", { class: "tfcb-stack" },
-        h("p", null, i.draft_status === "failed" ? L("draftFailed", { error: i.draft_error }) : i.draft_status === "writing" ? L("draftWriting") : L("draftWaiting")),
+        h("p", null, i.draft_status === "failed" ? L("draftFailed", { error: i.draft_error }) : i.draft_status === "writing" ? L("draftWriting")
+          : runs(i) ? L("draftStarted") : this.state?.task ? L("draftNotStarted") : L("draftWaiting")),
         i.can.rewrite ? h("div", null, button(L("requestAgain"), act("draft", {}), "buttonPrimary")) : null)) : null)
         : h("div", { class: "tfcb-review" }, this.draftBox(d),
           h("div", { class: "tfcb-stack" }, this.commentsCard(i, open, closed, base), this.fieldsCard(i, d), this.checksCard(d), this.roundsCard(revisions),

@@ -13,7 +13,7 @@ const ROUTES = [
   ["GET", /^$/],
   ["GET", /^\/ideas\/[\w-]{1,80}$/],
   ["POST", /^\/research$/],
-  ["POST", /^\/ideas\/[\w-]{1,80}\/(decide|draft|comments|revise|approve|publish)$/],
+  ["POST", /^\/ideas\/[\w-]{1,80}\/(decide|draft|comments|revise|approve|publish|start|live)$/],
   ["POST", /^\/ideas\/[\w-]{1,80}\/comments\/[\w-]{1,80}\/delete$/],
 ];
 const MAX_BODY = 60_000;

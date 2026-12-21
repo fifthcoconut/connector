@@ -91,10 +91,14 @@ description, no secrets) is sent, plus a knowledge update if one is needed.
    node "<this skill's base directory>/register.mjs"
    ```
 
-9. **Keep working files out of git:** add `.fifthcoconut/blog/` to `.gitignore` (drafts under review live in The
+9. **Offer to start work at once.** Tell the user in two sentences: without it, what is asked for waits until a Claude
+   Code session runs here; with a task in the brand's own Claude account, a click starts it right away. If they want it,
+   follow [cloud-task.md](cloud-task.md). If not, go on.
+
+10. **Keep working files out of git:** add `.fifthcoconut/blog/` to `.gitignore` (drafts under review live in The
    Fifth Coconut; this folder only holds working copies).
 
-10. **Add a note to `CLAUDE.md`** (create it if missing; keep the rest; replace an older section with the same title):
+11. **Add a note to `CLAUDE.md`** (create it if missing; keep the rest; replace an older section with the same title):
 
    ```markdown
    ## Blog Writer (The Fifth Coconut)
@@ -103,6 +107,6 @@ description, no secrets) is sent, plus a knowledge update if one is needed.
    `.fifthcoconut/blog.json`. Never deploy an article without the user's yes.
    ```
 
-11. **Finish** with a short message: what was registered, where the Blog page is and whether it is live yet, which knowledge facts were sent for approval, what the user
+12. **Finish** with a short message: what was registered, whether work starts at once or waits for a session, where the Blog page is and whether it is live yet, which knowledge facts were sent for approval, what the user
    still has to do, and that ideas can now be asked for with **Find new ideas** on the Blog page (or in the dashboard,
    Tools → Blog Writer).

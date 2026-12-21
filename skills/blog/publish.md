@@ -3,7 +3,8 @@
 The owner marked the draft ready to publish and asked for it to be published. This changes the project, so the user
 sees every step.
 
-For each entry of `jobs.publish`:
+For each entry of `jobs.publish`. (Some may already be prepared by the brand's cloud task: `publish_review_url` then
+leads to the branch or pull request. Check it and put that one live instead of adding the article again.)
 
 1. `blog.mjs idea <id>`: the approved draft is saved to `.fifthcoconut/blog/drafts/<slug>.md`. Publish **this text**
    as it is: no rewording. If something in it is wrong on the site (a link to a page that doesn't exist, a fact that
@@ -29,5 +30,7 @@ For each entry of `jobs.publish`:
 6. Report it:
    - deployed and reachable: `blog.mjs published <id> --live --url https://…/the-article`
    - added to the project, not deployed: `blog.mjs published <id> --not-live --note "Waiting for the user's deploy."`
-     (when it is deployed later, run the `--live` form then.)
+     Add `--url https://…/the-article`, its address once it is deployed: The Fifth Coconut looks there every few minutes
+     and marks it live by itself. If it waits in a pull request or on a branch, add
+     `--review https://…` with its address, so the brand can open it from the Blog page.
    - not possible: `blog.mjs publish-failed <id> "<one sentence: why>"`

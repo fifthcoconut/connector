@@ -30,6 +30,7 @@ test("passes on listed calls with the key, and never shows the key", async () =>
   assert.ok(!(await r.text()).includes("tfcp_"));
   assert.equal((await panel().fetch(req("/admin/blog/api/ideas/bi_1/approve", POST))).status, 200);
   assert.equal(calls[1].url, "https://tfc.test/api/brands/acme/blog-panel/ideas/bi_1/approve");
+  for (const action of ["start", "live"]) assert.equal((await panel().fetch(req(`/admin/blog/api/ideas/bi_1/${action}`, POST))).status, 200, action);
 });
 
 test("passes on nothing else", async () => {

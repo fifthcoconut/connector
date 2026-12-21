@@ -63,7 +63,7 @@ other admin assets. If the project's linter or formatter would change them, excl
   classes it finds, make sure its content setting covers the folder.
 - `brand.js` → `labels` and `locale`: the admin panel's language. Not English → translate **every** label in
   `DEFAULT_LABELS` (`panel.js`), in the admin panel's own wording. Keep `{n}`, `{date}` and the other braces, and the
-  command names.
+  command names. After an update, add the labels `brand.js` doesn't have yet; until then they show in English.
 - `showTitle: false` when the admin layout already shows the page title.
 
 ## 5. Join it to the project
