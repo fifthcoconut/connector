@@ -35,8 +35,8 @@ installed and connected to the same brand by the owner.
 
 ## 2. Add it to the plan the user agrees to
 
-Say where the folder goes, which existing files get lines and which lines, the menu item's name, icon and place (next
-to other content items), the page's address, who can open it, and that the server needs one new secret,
+Say where the folder goes, which existing files get lines and which lines, the menu item (always named **Blog készítő**), its icon and
+place (next to other content items), the page's address, who can open it, and that the server needs one new secret,
 `TFC_BLOG_KEY`. This is part of the plan in step 5 of the skill: one plan, one yes.
 
 ## 3. Copy the page into its own folder
@@ -63,8 +63,9 @@ other admin assets. If the project's linter or formatter would change them, excl
   classes it finds, make sure its content setting covers the folder.
 - `brand.js` → `labels` and `locale`: the admin panel's language. Not English → translate **every** label in
   `DEFAULT_LABELS` (`panel.js`), in the admin panel's own wording. Keep `{n}`, `{date}` and the other braces, and the
-  command names. After an update, add the labels `brand.js` doesn't have yet; until then they show in English.
-- `showTitle: false` when the admin layout already shows the page title.
+  command names. After an update, add the labels `brand.js` doesn't have yet; until then they show in English. The
+  page's title stays **Blog készítő** in every language (`title` in `labels`, already set): don't translate it.
+- `showTitle: false` when the admin layout already shows the page title; that title is **Blog készítő** too.
 
 ## 5. Join it to the project
 
@@ -108,7 +109,7 @@ In React, Vue or Svelte, put the element in a small component in the folder and 
 Next.js, a client component). TypeScript may need the element declared once: do that in the folder too. If the admin
 panel has a Content-Security-Policy, the page needs only scripts, styles and calls from the site itself.
 
-**The menu item**: added the way the others are, with an icon from the panel's own set and its active state.
+**The menu item**: named exactly **Blog készítő**, whatever the admin panel's language; added the way the others are, with an icon from the panel's own set and its active state.
 
 ## 6. The key
 

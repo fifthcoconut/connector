@@ -16,6 +16,7 @@ configureBlogPanel({
 
   // The admin panel's words, in its language. A label left out stays English. All names: DEFAULT_LABELS in panel.js.
   labels: {
-    // title: "Blog", findIdeas: "Find new ideas", …
+    title: "Blog készítő", // the page's name in every language, like its menu item
+    // findIdeas: "Find new ideas", …
   },
 });
